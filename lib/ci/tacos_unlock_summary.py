@@ -15,6 +15,14 @@ from .tacos_summary import SliceSummary
 from .tacos_summary import error_section
 from .tacos_summary import main_helper
 
+# Printed by lib/tf_lock/release.py when the slice had no lock to release.
+NO_LOCK_HELD = "tf-lock-release: success: no lock held"
+
+
+def had_no_lock(slice: SliceSummary) -> bool:
+    """The unlock succeeded only because there was no lock to release."""
+    return slice.clean and any(NO_LOCK_HELD in line for line in slice.console_log)
+
 
 def header(
     error: Collection[SliceSummary],
@@ -61,7 +69,14 @@ def tacos_unlock_summary(
     run_id: int,
 ) -> Lines:
     error = tuple(slice for slice in slices if slice.error)
-    success = tuple(slice for slice in slices if slice.clean)
+    success = tuple(
+        slice for slice in slices if slice.clean and not had_no_lock(slice)
+    )
+
+    # Nothing was unlocked and nothing failed: print nothing, so the
+    # workflow skips the PR comment.
+    if not error and not success:
+        return
 
     # generate the more important "error" section last, so it can use any
     # slack left by the other sections.

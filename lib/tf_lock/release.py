@@ -18,6 +18,8 @@ from lib.user_error import UserError
 HERE = sh.get_HERE(__file__)
 _TF_BIN = environ.get("TERRAFORM_BINARY") or "tofu"
 TF_LOCK_EHELD = 3
+# lib/ci/tacos_unlock_summary.py matches this text to skip slices with no lock.
+NO_LOCK_HELD = "tf-lock-release: success: no lock held"
 TERRAGRUNT_VERSION = environ["TERRAGRUNT_VERSION"]
 
 
@@ -127,7 +129,7 @@ def get_lock_info(root_module: Path) -> Tuple[bool, dict[str, str]]:
 def tf_lock_release(root_module: Path, env: Environ) -> None:
     lock, lock_info = get_lock_info(root_module)
     if not lock:
-        info(f"tf-lock-release: success: {root_module}")
+        info(f"{NO_LOCK_HELD}: {root_module}")
         return
 
     tf_user = f"{get_current_user(env)}@{get_current_host(env)}"
