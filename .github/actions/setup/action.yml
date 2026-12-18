@@ -102,7 +102,7 @@ runs:
 
     - name: Install terraform logging tools
       shell: ${{inputs.shell}}
-      run: pip install sentry-infra-event-notifier --index-url https://pypi.devinfra.sentry.io/simple
+      run: pip install sentry-infra-event-notifier --index-url https://sfw.security.sentry.io/pypi/simple
 
     - name: set $GITHUB_PR_DRAFT
       shell: ${{inputs.shell}}
