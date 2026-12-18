@@ -70,6 +70,10 @@ echo "This slice is now managed externally." > terragrunt/regions/multi-tenant/k
 
 An empty file uses a default message.
 
+If any slice's message mentions Spacelift, the comment also notes that a new
+slice's Spacelift stack is only created when the PR merges, and that its first
+run has to be triggered in Spacelift by hand.
+
 # Usage
 
 ## The Pull Request

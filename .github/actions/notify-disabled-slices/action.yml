@@ -28,6 +28,13 @@ runs:
           comment+=$'\n'
         done < <(echo "$DISABLED_SLICES" | jq -c '.[]')
 
+        # Slices moved to Spacelift: a new one has no stack until the PR merges.
+        if echo "$DISABLED_SLICES" | jq -e 'any(.[]; .message | test("spacelift"; "i"))' > /dev/null; then
+          comment+=$'\n'
+          comment+='**New stacks:** if this PR adds a slice, its Spacelift stack is created when the PR merges, so it has no plan here and `/spacelift deploy` won'"'"'t work. After the merge, open the stack in Spacelift, click **Trigger**, and **Confirm** its first run. The Ops Assistant comment has the full steps.'
+          comment+=$'\n'
+        fi
+
         delimiter="TACOS_$(openssl rand -hex 8)"
         {
           echo "comment<<${delimiter}"
